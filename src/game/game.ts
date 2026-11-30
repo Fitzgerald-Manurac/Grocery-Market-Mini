@@ -10,7 +10,6 @@ import { DeliGame } from '../mini/deli';
 import { OdenGame } from '../mini/oden';
 import { T, worldBounds, WorldRenderer, type BuildView, type Hit, type HitAction } from '../render/world';
 import type { UI } from '../ui/app';
-import { getPrefs } from '../core/prefs';
 import { DAY_END, DAY_START, MIDNIGHT, NIGHT_SECONDS, SEC_PER_MIN, SKILLS, STAFF_LOOKS, TRAITS, unlockedSkills, type Category, type Skill } from './defs';
 import { BATCH, Sim, type Line } from './sim';
 import { checkAchievements } from './achievements';
@@ -150,7 +149,9 @@ export class Game {
   enterNight(showReport: boolean): void {
     this.phase = 'night';
     this.nightLeft = NIGHT_SECONDS;
-    this.nightPaused = getPrefs().nightPause;
+    // Stop at every day boundary so the player can review the report and prepare
+    // the next day before the simulation continues.
+    this.nightPaused = true;
     this.makeSim();
     this.state.nightRestock += this.sim.restockAll();
     if (!this.state.candidates.length) this.state.candidates = this.makeCandidates();
@@ -163,7 +164,7 @@ export class Game {
     if (showReport && this.state.history.length) this.ui.showReport(this.state.history[this.state.history.length - 1]);
   }
 
-  startDay(): void {
+  startDay(autoResume = false): void {
     if (this.phase === 'day') return;
     this.ui.closeAll();
     this.state.candidates = [];
@@ -172,7 +173,7 @@ export class Game {
     this.sim.stats.restock += this.state.nightRestock;
     this.state.nightRestock = 0;
     this.phase = 'day';
-    this.userPaused = false;
+    this.userPaused = !autoResume;
     this.ui.refresh();
   }
 
@@ -284,7 +285,7 @@ export class Game {
         for (let i = 0; i < this.speed; i++) this.sim.update(dt / SEC_PER_MIN);
       } else {
         this.nightLeft -= dt;
-        if (this.nightLeft <= 0) this.startDay();
+        if (this.nightLeft <= 0) this.startDay(true);
       }
     }
     this.achTimer += simulated;

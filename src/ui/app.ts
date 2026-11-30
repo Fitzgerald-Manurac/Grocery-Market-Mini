@@ -1,6 +1,5 @@
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import { getPrefs, setPrefs } from '../core/prefs';
 import { LOCALES, locale, money, onLocaleChange, setLocale, t, type Key } from '../i18n';
 import { NIGHT_SECONDS } from '../game/defs';
 import type { Game } from '../game/game';
@@ -202,6 +201,7 @@ export class UI {
     const buttons = [
       h('button', { class: 'btn primary title-screen-action', onclick: () => this.showNewGameConfirm(), 'aria-label': 'Start a new game' }, ['New Game']),
       h('button', { class: 'btn title-screen-action', onclick: () => this.showTitleLoad(), 'aria-label': 'Load saved game' }, ['Load Game']),
+      h('button', { class: 'btn title-screen-action', onclick: () => this.showHowToPlay(), 'aria-label': 'Open how to play' }, [t('menu.howToPlay')]),
       h('button', { class: 'btn title-screen-action', onclick: () => this.showTitleOptions(), 'aria-label': 'Open options' }, ['Option']),
       h('button', { class: 'btn ghost title-screen-action', onclick: () => this.exitOrShowPrompt(() => this.showTitleScreen(), 'Back to Title Screen'), 'aria-label': 'Exit game' }, ['Exit']),
     ];
@@ -280,8 +280,6 @@ export class UI {
       h('button', { class: 'btn warn', onclick: () => {
         this.game.newGame();
         this.game.startDay();
-        this.game.userPaused = false;
-        this.game.nightPaused = false;
         this.closeModal();
         this.refresh();
       } }, ['Start New Game']),
@@ -303,6 +301,24 @@ export class UI {
     ]), [h('button', { class: 'btn primary', onclick: () => this.showTitleScreen() }, ['Back'])]);
     this.modalEl?.classList.add('title-screen-back');
     this.modalEl?.querySelector<HTMLButtonElement>('.modal-head .btn')?.addEventListener('click', () => this.showTitleScreen());
+  }
+
+  private showHowToPlay(): void {
+    const step = (n: number, title: Key, text: Key) => h('div', { class: 'how-to-step' }, [
+      h('strong', {}, [`${n}. ${t(title)}`]),
+      h('p', { class: 'muted' }, [t(text)]),
+    ]);
+    const body = h('div', { class: 'stack how-to-play' }, [
+      h('p', {}, [t('howToPlay.intro')]),
+      step(1, 'howToPlay.step1.title', 'howToPlay.step1.text'),
+      step(2, 'howToPlay.step2.title', 'howToPlay.step2.text'),
+      step(3, 'howToPlay.step3.title', 'howToPlay.step3.text'),
+      h('h3', {}, [t('howToPlay.manual.title')]),
+      h('p', { class: 'muted' }, [t('howToPlay.manual.text')]),
+      h('h3', {}, [t('howToPlay.controls.title')]),
+      h('p', { class: 'muted' }, [t('howToPlay.controls.text')]),
+    ]);
+    this.modal(t('menu.howToPlay'), body, [h('button', { class: 'btn primary', onclick: () => this.closeModal() }, [t('common.continue')])]);
   }
 
   private showExitPrompt(onReturn: () => void, returnLabel: string): void {
@@ -372,7 +388,7 @@ export class UI {
             this.lastSig = '';
           },
         }, ['❚❚']),
-        h('button', { class: 'btn small primary', onclick: () => g.startDay() }, [t('hud.skip')]),
+        h('button', { class: 'btn small primary', onclick: () => g.startDay(true) }, [t('hud.skip')]),
       );
       // with more than one store, switching is a tap away at night
       if (g.state.stores.length > 1) {
@@ -661,15 +677,11 @@ export class UI {
     ));
     const body = h('div', { class: 'stack' }, [
       h('p', { class: 'muted' }, [t('menu.about')]),
+      h('button', { class: 'btn primary', onclick: () => this.showHowToPlay() }, [t('menu.howToPlay')]),
       h('h3', {}, [t('menu.language')]),
       langs,
       h('h3', {}, [t('menu.sound')]),
       this.audioControls(),
-      h('h3', {}, [t('menu.play')]),
-      h('label', { class: 'row' }, [
-        h('input', { type: 'checkbox', checked: getPrefs().nightPause, onchange: (e: Event) => setPrefs({ nightPause: (e.target as HTMLInputElement).checked }) }),
-        h('span', {}, [t('menu.nightPause')]),
-      ]),
       h('h3', { class: 'keys-help' }, [t('menu.keys')]),
       h('p', { class: 'muted keys-help' }, [t('menu.keysHelp')]),
       h('h3', {}, [t('menu.data')]),
