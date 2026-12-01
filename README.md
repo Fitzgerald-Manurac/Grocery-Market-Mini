@@ -47,9 +47,9 @@ Run the downloaded Windows x64 portable `.exe`; no installer is needed. Windows 
 
 ### Android APK
 
-Download the signed Android 7.0+ release APK (version 1.2, version code 3):
+Download the signed Android 7.0+ release APK (version 1.3, version code 4):
 
-**[Download Grocery Market Mini v1.2 for Android](release/Grocery-Market-Mini-v1.2.apk)**
+**[Download Grocery Market Mini v1.3 for Android](https://github.com/Fitzgerald-Manurac/Grocery-Market-Mini/releases/download/v1.3/Grocery-Market-Mini-v1.3.apk)**
 
 On Android, enable installation from the browser or file manager:
 
@@ -86,4 +86,4 @@ cd android
 ./gradlew assembleRelease
 ```
 
-On Windows, use `gradlew.bat assembleRelease` instead. The signed APK is written to `android/app/build/outputs/apk/release/app-release.apk`. The published copy is `release/Grocery-Market-Mini-v1.2.apk`.
+On Windows, use `gradlew.bat assembleRelease` instead. The signed APK is written to `android/app/build/outputs/apk/release/app-release.apk`. The published copy is `release/Grocery-Market-Mini-v1.3.apk`.
